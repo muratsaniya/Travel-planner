@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SaparPlan</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f4f4f4;
+}
+
+header{
+    background:#1e3a8a;
+    color:white;
+    padding:15px 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+}
+
+nav button{
+    margin:5px;
+    padding:10px 15px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.hero{
+    min-height:100vh;
+    background:url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e")
+    center/cover no-repeat;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    color:white;
+}
+
+.hero-content{
+    background:rgba(0,0,0,0.5);
+    padding:30px;
+    border-radius:10px;
+}
+
+.hero h1{
+    font-size:48px;
+    margin-bottom:15px;
+}
+
+.hero p{
+    font-size:20px;
+    margin-bottom:20px;
+}
+
+.hero button{
+    padding:12px 20px;
+    margin:5px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.container{
+    max-width:900px;
+    margin:20px auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+}
+
+input, textarea{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+}
+
+textarea{
+    min-height:90px;
+}
+
+button.action{
+    background:#2563eb;
+    color:white;
+    padding:10px 20px;
+    border:none;
+    cursor:pointer;
+    border-radius:5px;
+    margin-top:8px;
+}
+
+.hidden{
+    display:none;
+}
+
+.trip{
+    border:1px solid #ddd;
+    padding:15px;
+    margin-top:15px;
+    border-radius:8px;
+}
+
+.budget{
+    background:#eef2ff;
+    padding:15px;
+    border-radius:8px;
+    margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>SaparPlan</h2>
+
+    <nav>
+        <button onclick="showHome()">Басты бет</button>
+        <button onclick="showLogin()">Кіру</button>
+        <button onclick="showRegister()">Тіркелу</button>
+        <button onclick="addTripAccess()">Саяхат қосу</button>
+        <button onclick="showMyTrips()">Менің саяхаттарым</button>
+        <button onclick="logout()">Шығу</button>
+    </nav>
+</header>
+
+<section id="home">
+    <div class="hero">
+        <div class="hero-content">
+            <h1>SaparPlan</h1>
+            <p>Саяхатыңызды алдын ала жоспарлауға арналған веб-сайт</p>
+
+            <button onclick="showLogin()">Кіру</button>
+            <button onclick="showRegister()">Тіркелу</button>
+            <button onclick="addTripAccess()">Саяхат қосу</button>
+        </div>
+    </div>
+</section>
+
+<div id="registerPage" class="container hidden">
+    <h2>Тіркелу</h2>
+
+    <input type="text" id="regName" placeholder="Атыңыз">
+    <input type="email" id="regEmail" placeholder="Электрондық пошта">
+    <input type="password" id="regPassword" placeholder="Құпиясөз">
+
+    <button class="action" onclick="register()">Тіркелу</button>
+</div>
+
+<div id="loginPage" class="container hidden">
+    <h2>Кіру</h2>
+
+    <input type="email" id="loginEmail" placeholder="Электрондық пошта">
+    <input type="password" id="loginPassword" placeholder="Құпиясөз">
+
+    <button class="action" onclick="login()">Кіру</button>
+</div>
+
+<div id="tripPage" class="container hidden">
+    <h2>Саяхат қосу</h2>
+
+    <input type="text" id="tripName" placeholder="Саяхат атауы">
+    <input type="text" id="destination" placeholder="Бағыт">
+    <input type="date" id="startDate">
+    <input type="date" id="endDate">
+    <input type="number" id="budget" placeholder="Жалпы бюджет">
+    <textarea id="description" placeholder="Қысқаша сипаттама"></textarea>
+
+    <h3>Күндік жоспар</h3>
+
+    <input type="time" id="time">
+    <input type="text" id="place" placeholder="Орын">
+    <input type="text" id="activity" placeholder="Іс-шара">
+    <input type="number" id="expense" placeholder="Шамамен шығын">
+
+    <button class="action" onclick="saveTrip()">Сақтау</button>
+</div>
+
+<div id="myTripsPage" class="container hidden">
+    <h2>Менің саяхаттарым</h2>
+    <div id="myTripsList"></div>
+</div>
+
+<script>
+let currentUser = JSON.parse(localStorage.getItem("currentUser")) || null;
+let users = JSON.parse(localStorage.getItem("users")) || [];
+let trips = JSON.parse(localStorage.getItem("trips")) || [];
+
+function hideAll(){
+    document.getElementById("home").classList.add("hidden");
+    document.getElementById("registerPage").classList.add("hidden");
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("tripPage").classList.add("hidden");
+    document.getElementById("myTripsPage").classList.add("hidden");
+}
+
+function showHome(){
+    hideAll();
+    document.getElementById("home").classList.remove("hidden");
+}
+
+function showRegister(){
+    hideAll();
+    document.getElementById("registerPage").classList.remove("hidden");
+}
+
+function showLogin(){
+    hideAll();
+    document.getElementById("loginPage").classList.remove("hidden");
+}
+
+function register(){
+    let name = document.getElementById("regName").value;
+    let email = document.getElementById("regEmail").value;
+    let password = document.getElementById("regPassword").value;
+
+    if(name === "" || email === "" || password === ""){
+        alert("Барлық өрістерді толтырыңыз");
+        return;
+    }
+
+    let exists = users.find(user => user.email === email);
+
+    if(exists){
+        alert("Бұл email бұрын тіркелген");
+        return;
+    }
+
+    users.push({
+        name:name,
+        email:email,
+        password:password
+    });
+
+    localStorage.setItem("users", JSON.stringify(users));
+
+    alert("Тіркелу сәтті аяқталды");
+    showLogin();
+}
+
+function login(){
+    let email = document.getElementById("loginEmail").value;
+    let password = document.getElementById("loginPassword").value;
+
+    let user = users.find(
+        u => u.email === email && u.password === password
+    );
+
+    if(user){
+        currentUser = user;
+        localStorage.setItem("currentUser", JSON.stringify(currentUser));
+        showMyTrips();
+    }else{
+        alert("Қате: аккаунт табылмады немесе email мен құпиясөз қате енгізілді");
+    }
+}
+
+function addTripAccess(){
+    if(currentUser){
+        hideAll();
+        document.getElementById("tripPage").classList.remove("hidden");
+    }else{
+        alert("Алдымен жүйеге кіріңіз");
+        showLogin();
+    }
+}
+
+function saveTrip(){
+    if(!currentUser){
+        alert("Алдымен жүйеге кіріңіз");
+        showLogin();
+        return;
+    }
+
+    let trip = {
+        user: currentUser.email,
+        name: document.getElementById("tripName").value,
+        destination: document.getElementById("destination").value,
+        start: document.getElementById("startDate").value,
+        end: document.getElementById("endDate").value,
+        budget: Number(document.getElementById("budget").value),
+        description: document.getElementById("description").value,
+        time: document.getElementById("time").value,
+        place: document.getElementById("place").value,
+        activity: document.getElementById("activity").value,
+        expense: Number(document.getElementById("expense").value)
+    };
+
+    if(
+        trip.name === "" ||
+        trip.destination === "" ||
+        trip.start === "" ||
+        trip.end === "" ||
+        trip.budget === 0
+    ){
+        alert("Саяхат туралы негізгі мәліметтерді толтырыңыз");
+        return;
+    }
+
+    trips.push(trip);
+    localStorage.setItem("trips", JSON.stringify(trips));
+
+    alert("Саяхат сақталды");
+
+    document.getElementById("tripName").value = "";
+    document.getElementById("destination").value = "";
+    document.getElementById("startDate").value = "";
+    document.getElementById("endDate").value = "";
+    document.getElementById("budget").value = "";
+    document.getElementById("description").value = "";
+    document.getElementById("time").value = "";
+    document.getElementById("place").value = "";
+    document.getElementById("activity").value = "";
+    document.getElementById("expense").value = "";
+
+    showMyTrips();
+}
+
+function showMyTrips(){
+    if(!currentUser){
+        alert("Алдымен жүйеге кіріңіз");
+        showLogin();
+        return;
+    }
+
+    hideAll();
+    document.getElementById("myTripsPage").classList.remove("hidden");
+
+    let list = document.getElementById("myTripsList");
+
+    let userTrips = trips.filter(
+        trip => trip.user === currentUser.email
+    );
+
+    if(userTrips.length === 0){
+        list.innerHTML = "<p>Сақталған саяхаттар жоқ</p>";
+        return;
+    }
+
+    list.innerHTML = "";
+
+    userTrips.forEach(trip => {
+        let remain = trip.budget - trip.expense;
+
+        list.innerHTML += `
+        <div class="trip">
+            <h3>${trip.name}</h3>
+
+            <p><b>Бағыт:</b> ${trip.destination}</p>
+            <p><b>Басталу күні:</b> ${trip.start}</p>
+            <p><b>Аяқталу күні:</b> ${trip.end}</p>
+            <p><b>Қысқаша сипаттама:</b> ${trip.description}</p>
+
+            <hr>
+
+            <h4>Күндік жоспар</h4>
+            <p><b>Уақыты:</b> ${trip.time}</p>
+            <p><b>Орын:</b> ${trip.place}</p>
+            <p><b>Іс-шара:</b> ${trip.activity}</p>
+
+            <div class="budget">
+                <p><b>Жалпы бюджет:</b> ${trip.budget} ₸</p>
+                <p><b>Жұмсалған шығын:</b> ${trip.expense} ₸</p>
+                <p><b>Қалған сома:</b> ${remain} ₸</p>
+            </div>
+        </div>
+        `;
+    });
+}
+
+function logout(){
+    currentUser = null;
+    localStorage.removeItem("currentUser");
+    alert("Аккаунттан шықтыңыз");
+    showHome();
+}
+
+showHome();
+</script>
+
+</body>
+</html>
